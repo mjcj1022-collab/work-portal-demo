@@ -23,3 +23,13 @@ self.addEventListener('fetch', e => {
     return hit || net
   }))
 })
+
+// Phone alerts: the text is generic on purpose; details stay behind the sign-in.
+self.addEventListener('push', e => {
+  const n = (() => { try { return e.data.json() } catch { return {} } })()
+  e.waitUntil(self.registration.showNotification(n.title || 'Crew Portal', { body: n.body || 'You have a new alert.', icon: '/icon-192.png', badge: '/icon-192.png' }))
+})
+self.addEventListener('notificationclick', e => {
+  e.notification.close()
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(cs => cs.length ? cs[0].focus() : self.clients.openWindow('/')))
+})
